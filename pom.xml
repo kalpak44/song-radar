@@ -50,12 +50,12 @@
              gets only the 128 KB musl default and segfaults on every transport stream.
              ffprobe is deliberately not put in the image: audio extraction was verified
              to work without it. -->
-        <ffmpeg.version>9.0.2</ffmpeg.version>
-        <ffmpeg.release>9.0.2.12</ffmpeg.release>
-        <ffmpeg.image.asset>ffmpeg-9.0.2-linux-musl-x64-gplv2.tar.gz</ffmpeg.image.asset>
-        <ffmpeg.image.sha256>fd4b62766ef6cd1f0a4ff2d240676ab2040530a802d578fcf635df59546e89de</ffmpeg.image.sha256>
-        <ffmpeg.tests.asset>ffmpeg-9.0.2-linux-x64-gplv2.tar.gz</ffmpeg.tests.asset>
-        <ffmpeg.tests.sha256>a2e5f2df6733c801204be1f866b5cfdb9d0ce3224e463b1c45d73b7c95f76e66</ffmpeg.tests.sha256>
+        <ffmpeg.version>9.1.0</ffmpeg.version>
+        <ffmpeg.release>9.1.0.2</ffmpeg.release>
+        <ffmpeg.image.asset>ffmpeg-9.1.0-linux-musl-x64-gplv2.tar.gz</ffmpeg.image.asset>
+        <ffmpeg.image.sha256>15d06cd94cb748dddd0c04f7b46369ecad5aa17249c1c709fc057c9b9f222edc</ffmpeg.image.sha256>
+        <ffmpeg.tests.asset>ffmpeg-9.1.0-linux-x64-gplv2.tar.gz</ffmpeg.tests.asset>
+        <ffmpeg.tests.sha256>c71f52145f15317cb821f075ba636e1230c0c9502c3f0364e41e0340bbec2569</ffmpeg.tests.sha256>
 
         <!-- The source checks reach the real music catalogues, so they are held out of the
              normal build and run on their own schedule. -->
