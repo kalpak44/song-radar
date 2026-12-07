@@ -29,7 +29,7 @@
         <fmt.plugin.version>2.29</fmt.plugin.version>
         <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
         <sonar.plugin.version>5.9.0.7382</sonar.plugin.version>
-        <jib.plugin.version>3.5.2</jib.plugin.version>
+        <jib.plugin.version>3.5.3</jib.plugin.version>
         <download.plugin.version>1.13.0</download.plugin.version>
 
         <!-- Overrides the Tomcat version Spring Boot 4.2.0 manages (11.0.27).
