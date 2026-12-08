@@ -33,12 +33,12 @@
         <download.plugin.version>1.13.0</download.plugin.version>
 
         <!-- Overrides the Tomcat version Spring Boot 4.2.0 manages (11.0.27).
-             The image scan flags tomcat-embed-core and tomcat-embed-websocket
-             11.0.27 for CVE-2026-116561, CVE-2026-118028 and several High
-             CVEs; 11.0.29 is the version that carries the fixes. Boot 4.2.1
-             does not exist yet, so the documented `tomcat.version` override is
-             the reproducible way to carry the patch. -->
-        <tomcat.version>11.0.29</tomcat.version>
+             The image scan flags Tomcat 11.0.27-11.0.29 for CVE-2026-116561,
+             CVE-2026-118028, CVE-2026-133325 and several High CVEs; 11.0.30 is
+             the version that carries the fixes. Boot 4.2.1 does not exist yet,
+             so the documented `tomcat.version` override is the reproducible way
+             to carry the patch. -->
+        <tomcat.version>11.0.30</tomcat.version>
 
         <!-- Bundled into the image by jib below. yt-dlp needs the musl build, not the
              usual yt-dlp_linux: the base image is Alpine and the glibc binary will not
