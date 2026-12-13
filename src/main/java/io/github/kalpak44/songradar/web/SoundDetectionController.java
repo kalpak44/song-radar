@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class SoundDetectionController {
 
   private static final int PAGE_SIZE = 30;
+  private static final String SUCCESS_MESSAGE = "successMessage";
+  private static final String ERROR_MESSAGE = "errorMessage";
+  private static final String REDIRECT_DETECTIONS = "redirect:/detections";
 
   private final SoundDetectionService service;
   private final ListenerRecordingRepository recordings;
@@ -63,18 +66,18 @@ public class SoundDetectionController {
     switch (result) {
       case STARTED ->
           redirect.addFlashAttribute(
-              "successMessage",
+              SUCCESS_MESSAGE,
               "Reading that link. Tracks are saved to the "
                   + PlaylistImportService.FOLDER
                   + " folder as they arrive — reload to see how far it has got.");
       case INVALID_LINK ->
           redirect.addFlashAttribute(
-              "errorMessage", "That is not a YouTube Music link. Paste a track or playlist URL.");
+              ERROR_MESSAGE, "That is not a YouTube Music link. Paste a track or playlist URL.");
       case ALREADY_RUNNING ->
           redirect.addFlashAttribute(
-              "errorMessage", "An import is already running. Wait for it to finish.");
+              ERROR_MESSAGE, "An import is already running. Wait for it to finish.");
     }
-    return "redirect:/detections";
+    return REDIRECT_DETECTIONS;
   }
 
   @PostMapping("/recordings/{recordingId}/detect")
@@ -83,22 +86,21 @@ public class SoundDetectionController {
       org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
     ListenerRecording recording = recordings.findById(recordingId).orElse(null);
     if (recording == null || recording.filePath() == null) {
-      redirect.addFlashAttribute(
-          "errorMessage", "That recording is no longer available to detect.");
+      redirect.addFlashAttribute(ERROR_MESSAGE, "That recording is no longer available to detect.");
       return "redirect:/recordings";
     }
     ManualAttemptResult result = service.manualAttempt(recording);
     switch (result) {
-      case QUEUED -> redirect.addFlashAttribute("successMessage", "Detection attempt queued.");
+      case QUEUED -> redirect.addFlashAttribute(SUCCESS_MESSAGE, "Detection attempt queued.");
       case ALREADY_PENDING ->
           redirect.addFlashAttribute(
-              "successMessage", "Detection is already in progress for that recording.");
+              SUCCESS_MESSAGE, "Detection is already in progress for that recording.");
       case DISABLED ->
           redirect.addFlashAttribute(
-              "errorMessage",
+              ERROR_MESSAGE,
               "Detection is not configured. Add SONGRADAR_AUDD_API_TOKEN to enable it.");
       case INVALID_RECORDING ->
-          redirect.addFlashAttribute("errorMessage", "That recording cannot be detected.");
+          redirect.addFlashAttribute(ERROR_MESSAGE, "That recording cannot be detected.");
     }
     return "redirect:/recordings";
   }
@@ -107,11 +109,11 @@ public class SoundDetectionController {
   public String clear(org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
     long removed = service.clear();
     redirect.addFlashAttribute(
-        "successMessage",
+        SUCCESS_MESSAGE,
         removed == 0
             ? "There was nothing to clear."
             : "Cleared " + removed + (removed == 1 ? " detection." : " detections."));
-    return "redirect:/detections";
+    return REDIRECT_DETECTIONS;
   }
 
   @PostMapping("/detections/{detectionId}/download")
@@ -122,12 +124,12 @@ public class SoundDetectionController {
     switch (result) {
       case PLANNED ->
           redirect.addFlashAttribute(
-              "successMessage",
+              SUCCESS_MESSAGE,
               "Searched the music sources for that track. Check the listener's library folder.");
-      case NOT_FOUND -> redirect.addFlashAttribute("errorMessage", "Detection not found.");
+      case NOT_FOUND -> redirect.addFlashAttribute(ERROR_MESSAGE, "Detection not found.");
       case NOT_IDENTIFIED ->
-          redirect.addFlashAttribute("errorMessage", "Only identified tracks can be downloaded.");
+          redirect.addFlashAttribute(ERROR_MESSAGE, "Only identified tracks can be downloaded.");
     }
-    return "redirect:/detections";
+    return REDIRECT_DETECTIONS;
   }
 }

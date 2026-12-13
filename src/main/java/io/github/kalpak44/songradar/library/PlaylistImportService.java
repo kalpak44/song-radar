@@ -40,6 +40,8 @@ public class PlaylistImportService {
   /** Imports land here rather than in a listener folder; nothing recorded them. */
   public static final String FOLDER = "YouTube Music";
 
+  private static final String SOURCE = FOLDER;
+
   private static final Set<String> HOSTS =
       Set.of("music.youtube.com", "www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be");
 
@@ -120,7 +122,7 @@ public class PlaylistImportService {
         ActivityKind.SEARCHING,
         FOLDER,
         null,
-        "YouTube Music",
+        SOURCE,
         "Importing "
             + tracks.size()
             + (tracks.size() == 1 ? " track" : " tracks")
@@ -169,7 +171,7 @@ public class PlaylistImportService {
         null,
         null,
         DetectionStatus.MATCHED,
-        "YouTube Music",
+        SOURCE,
         null,
         track.title(),
         track.artist(),
@@ -185,8 +187,7 @@ public class PlaylistImportService {
 
   private void finish(String url, int total, int done, int saved, String message) {
     progress.set(new ImportProgress(false, url, total, done, saved, message, clock.instant()));
-    activity.record(
-        ActivityKind.SAVED, FOLDER, null, "YouTube Music", "Import finished — " + message);
+    activity.record(ActivityKind.SAVED, FOLDER, null, SOURCE, "Import finished — " + message);
   }
 
   /**

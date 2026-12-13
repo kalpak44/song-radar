@@ -47,6 +47,10 @@ public class StreamRecordingClient {
   private static final int FMT = 0x20746d66;
   private static final int DATA = 0x61746164;
 
+  private static final String HTTP_SCHEME = "http";
+  private static final String HTTPS_SCHEME = "https";
+  private static final String SEGMENT_DURATION_TAG = "#EXTINF:";
+
   private final String ffmpeg;
 
   /**
@@ -59,8 +63,8 @@ public class StreamRecordingClient {
 
   public Capture capture(URI stream, Path directory, String stem, Duration duration)
       throws IOException {
-    if (!"http".equalsIgnoreCase(stream.getScheme())
-        && !"https".equalsIgnoreCase(stream.getScheme())) {
+    if (!HTTP_SCHEME.equalsIgnoreCase(stream.getScheme())
+        && !HTTPS_SCHEME.equalsIgnoreCase(stream.getScheme())) {
       throw new IOException("the stream does not use HTTP");
     }
     if (duration.isZero() || duration.isNegative()) {
@@ -94,7 +98,7 @@ public class StreamRecordingClient {
       }
       URI variant = firstVariant(body, current);
       if (variant == null) {
-        if (body.contains("#EXTINF:")) {
+        if (body.contains(SEGMENT_DURATION_TAG)) {
           return current;
         }
         throw new IOException("the HLS playlist contains no audio segments");
@@ -134,9 +138,10 @@ public class StreamRecordingClient {
         boolean foundNewSegment = false;
         for (String line : playlist.split("\\R")) {
           String entry = line.trim();
-          if (entry.startsWith("#EXTINF:")) {
+          if (entry.startsWith(SEGMENT_DURATION_TAG)) {
             int comma = entry.indexOf(',');
-            String value = entry.substring("#EXTINF:".length(), comma < 0 ? entry.length() : comma);
+            String value =
+                entry.substring(SEGMENT_DURATION_TAG.length(), comma < 0 ? entry.length() : comma);
             try {
               segmentDurationSeconds = Double.parseDouble(value);
             } catch (NumberFormatException e) {
@@ -216,7 +221,8 @@ public class StreamRecordingClient {
   }
 
   private static HttpURLConnection open(URI uri) throws IOException {
-    if (!("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))) {
+    if (!(HTTP_SCHEME.equalsIgnoreCase(uri.getScheme())
+        || HTTPS_SCHEME.equalsIgnoreCase(uri.getScheme()))) {
       throw new IOException("the HLS playlist contains a non-HTTP URL");
     }
     HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
@@ -256,7 +262,7 @@ public class StreamRecordingClient {
     if (uri.getPort() >= 0) {
       return uri.getPort();
     }
-    return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+    return HTTPS_SCHEME.equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
   }
 
   /**

@@ -29,6 +29,7 @@ public class RecordingController {
   private final ZoneId zone;
 
   private static final int PAGE_SIZE = 25;
+  private static final String OLDEST = "oldest";
 
   public RecordingController(
       ListenerRecordingRepository recordings,
@@ -56,13 +57,13 @@ public class RecordingController {
         playlists.findAll().stream().collect(Collectors.toMap(PlaylistSource::id, item -> item));
     Map<Long, java.util.List<RecordingView>> grouped = new LinkedHashMap<>();
 
-    String sortOrder = "oldest".equals(sort) ? "oldest" : "newest";
+    String sortOrder = OLDEST.equals(sort) ? OLDEST : "newest";
     long totalRecordings = recordings.countFiltered(listenerId, playlistId);
     int totalPages = (int) Math.max(1, (totalRecordings + PAGE_SIZE - 1) / PAGE_SIZE);
     int currentPage = Math.max(1, Math.min(page, totalPages));
     long offset = (long) (currentPage - 1) * PAGE_SIZE;
     var pageRecordings =
-        sortOrder.equals("oldest")
+        sortOrder.equals(OLDEST)
             ? recordings.findPageOldest(listenerId, playlistId, PAGE_SIZE, offset)
             : recordings.findPageNewest(listenerId, playlistId, PAGE_SIZE, offset);
 

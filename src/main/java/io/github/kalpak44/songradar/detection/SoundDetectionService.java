@@ -31,6 +31,9 @@ public class SoundDetectionService {
 
   private static final Logger log = LoggerFactory.getLogger(SoundDetectionService.class);
 
+  private static final String TITLE = "title";
+  private static final String ARTIST = "artist";
+
   private final Path root;
   private final Path libraryRoot;
   private final SoundDetectionRepository detections;
@@ -182,8 +185,8 @@ public class SoundDetectionService {
         throw new IllegalStateException("The recording audio file is unavailable.");
       }
       Map<String, String> result = recognition.recognize(audio);
-      String title = result.get("title");
-      String artist = result.get("artist");
+      String title = result.get(TITLE);
+      String artist = result.get(ARTIST);
       if (blank(title) || blank(artist)) {
         update(detection, DetectionStatus.NO_MATCH, null, null, null, null, null, null, 1, null);
         activity.record(
@@ -212,8 +215,8 @@ public class SoundDetectionService {
   }
 
   synchronized void saveMatched(SoundDetection pending, Map<String, String> result) {
-    String title = result.get("title");
-    String artist = result.get("artist");
+    String title = result.get(TITLE);
+    String artist = result.get(ARTIST);
     String key = trackKey(title, artist);
     Instant now = clock.instant();
     var existing = detections.findByTrackKey(key);
@@ -226,8 +229,8 @@ public class SoundDetectionService {
               DetectionStatus.MATCHED,
               recognition.name(),
               key,
-              first(result.get("title"), current.title()),
-              first(result.get("artist"), current.artist()),
+              first(result.get(TITLE), current.title()),
+              first(result.get(ARTIST), current.artist()),
               first(result.get("album"), current.album()),
               first(result.get("releaseDate"), current.releaseDate()),
               first(result.get("trackUrl"), current.trackUrl()),

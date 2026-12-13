@@ -53,6 +53,9 @@ public class YtDlpTrackSource implements TrackSource {
 
   private static final ObjectMapper JSON = JsonMapper.builder().build();
 
+  private static final String NO_WARNINGS = "--no-warnings";
+  private static final String DUMP_JSON = "--dump-json";
+
   /** Enough for a slow extraction, short enough that a hung process is not a stuck download. */
   private static final int SEARCH_TIMEOUT_SECONDS = 60;
 
@@ -135,11 +138,11 @@ public class YtDlpTrackSource implements TrackSource {
             run(
                     SEARCH_TIMEOUT_SECONDS,
                     executable,
-                    "--no-warnings",
+                    NO_WARNINGS,
                     "--flat-playlist",
                     "--playlist-end",
                     String.valueOf(Math.max(1, limit)),
-                    "--dump-json",
+                    DUMP_JSON,
                     url)
                 .succeededOrThrow());
     List<Entry> songs =
@@ -188,11 +191,11 @@ public class YtDlpTrackSource implements TrackSource {
         run(
             SEARCH_TIMEOUT_SECONDS,
             executable,
-            "--no-warnings",
+            NO_WARNINGS,
             "--flat-playlist",
             "--playlist-end",
             String.valueOf(CANDIDATES),
-            "--dump-json",
+            DUMP_JSON,
             "https://music.youtube.com/search?q=" + query + "&sp=" + SONGS_ONLY);
     List<String> ids = new ArrayList<>();
     for (Entry entry : parse(search.succeededOrThrow())) {
@@ -217,8 +220,7 @@ public class YtDlpTrackSource implements TrackSource {
     }
     List<String> command =
         new ArrayList<>(
-            List.of(
-                executable, "--no-warnings", "--no-playlist", "--skip-download", "--dump-json"));
+            List.of(executable, NO_WARNINGS, "--no-playlist", "--skip-download", DUMP_JSON));
     ids.forEach(id -> command.add(watchUrl(id)));
     Run described = run(SEARCH_TIMEOUT_SECONDS, command.toArray(new String[0]));
     return parse(described.output().isBlank() ? described.succeededOrThrow() : described.output());
@@ -255,7 +257,7 @@ public class YtDlpTrackSource implements TrackSource {
           new ArrayList<>(
               List.of(
                   executable,
-                  "--no-warnings",
+                  NO_WARNINGS,
                   "--no-playlist",
                   "--extract-audio",
                   "--audio-format",

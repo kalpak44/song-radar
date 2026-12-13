@@ -21,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class FileExplorerService {
+  private static final String DOWNLOAD_TEMP_PREFIX = ".songradar-download-";
+
   private final Path root;
 
   public FileExplorerService(@Value("${songradar.storage.path}") Path root) {
@@ -52,7 +54,7 @@ public class FileExplorerService {
               path -> {
                 try {
                   if (Files.isSymbolicLink(path)
-                      || path.getFileName().toString().startsWith(".songradar-download-"))
+                      || path.getFileName().toString().startsWith(DOWNLOAD_TEMP_PREFIX))
                     return null;
                   var attrs =
                       Files.readAttributes(
@@ -84,7 +86,7 @@ public class FileExplorerService {
           .filter(path -> !path.equals(directory))
           .filter(path -> !Files.isSymbolicLink(path))
           .filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
-          .filter(path -> !path.getFileName().toString().startsWith(".songradar-download-"))
+          .filter(path -> !path.getFileName().toString().startsWith(DOWNLOAD_TEMP_PREFIX))
           .map(
               path ->
                   new LibraryFile(
@@ -196,7 +198,7 @@ public class FileExplorerService {
         throw new IllegalArgumentException("One of the selected items is no longer available.");
       }
     }
-    Path archive = Files.createTempFile(root, ".songradar-download-", ".zip");
+    Path archive = Files.createTempFile(root, DOWNLOAD_TEMP_PREFIX, ".zip");
     try (ZipOutputStream zip =
         new ZipOutputStream(Files.newOutputStream(archive, StandardOpenOption.TRUNCATE_EXISTING))) {
       for (Path source : sources) {

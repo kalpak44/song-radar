@@ -28,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class FileExplorerController {
   private static final String CLIPBOARD = "songradar.fileClipboard";
+  private static final String LIBRARY = "library";
   private final FileExplorerService files;
 
   public FileExplorerController(FileExplorerService files) {
@@ -42,17 +43,17 @@ public class FileExplorerController {
       HttpServletRequest request)
       throws IOException {
     boolean libraryScope = !request.getRequestURI().equals("/files");
-    if (libraryScope) Files.createDirectories(files.root().resolve("library"));
-    String relativeViewPath = libraryScope ? scopedPath(path, "library") : path;
+    if (libraryScope) Files.createDirectories(files.root().resolve(LIBRARY));
+    String relativeViewPath = libraryScope ? scopedPath(path, LIBRARY) : path;
     Path current =
         relativeViewPath.isBlank() ? files.root() : files.fileOrDirectory(relativeViewPath);
     String relative = files.relative(current);
     String displayPath =
-        libraryScope && relative.startsWith("library")
-            ? relative.substring("library".length()).replaceFirst("^/", "")
+        libraryScope && relative.startsWith(LIBRARY)
+            ? relative.substring(LIBRARY.length()).replaceFirst("^/", "")
             : relative;
     List<Breadcrumb> breadcrumbs = new ArrayList<>();
-    breadcrumbs.add(new Breadcrumb("", libraryScope ? "library" : "data"));
+    breadcrumbs.add(new Breadcrumb("", libraryScope ? LIBRARY : "data"));
     StringBuilder accumulated = new StringBuilder();
     for (String part :
         displayPath.isBlank() ? List.<String>of() : List.of(displayPath.split("/"))) {
@@ -60,19 +61,19 @@ public class FileExplorerController {
       accumulated.append(part);
       breadcrumbs.add(new Breadcrumb(accumulated.toString(), part));
     }
-    model.addAttribute("activeNav", libraryScope ? "library" : "dashboard");
+    model.addAttribute("activeNav", libraryScope ? LIBRARY : "dashboard");
     List<io.github.kalpak44.songradar.storage.LibraryFile> listing = files.list(relative);
     model.addAttribute("files", listing);
     List<io.github.kalpak44.songradar.storage.LibraryFile> playableTracks =
-        libraryScope ? files.listPlayableRecursively("library") : List.of();
+        libraryScope ? files.listPlayableRecursively(LIBRARY) : List.of();
     model.addAttribute("playableTracks", playableTracks);
     model.addAttribute("playableCount", playableTracks.size());
     model.addAttribute("currentPath", displayPath);
-    model.addAttribute("scope", libraryScope ? "library" : "all");
+    model.addAttribute("scope", libraryScope ? LIBRARY : "all");
     model.addAttribute("breadcrumbs", breadcrumbs);
     model.addAttribute("clipboardCount", clipboard(session).size());
     model.addAttribute(
-        "storageRoot", files.root().resolve(libraryScope ? "library" : "").normalize().toString());
+        "storageRoot", files.root().resolve(libraryScope ? LIBRARY : "").normalize().toString());
     return "dashboard";
   }
 
@@ -246,14 +247,14 @@ public class FileExplorerController {
   }
 
   private static String go(String path, String scope) {
-    return ("library".equals(scope) ? "redirect:/library" : "redirect:/")
+    return (LIBRARY.equals(scope) ? "redirect:/library" : "redirect:/")
         + (path == null || path.isBlank()
             ? ""
             : "?path=" + java.net.URLEncoder.encode(path, java.nio.charset.StandardCharsets.UTF_8));
   }
 
   private static String scopedPath(String path, String scope) {
-    if (!"library".equals(scope)) return path == null ? "" : path;
+    if (!LIBRARY.equals(scope)) return path == null ? "" : path;
     String suffix = path == null ? "" : path;
     if (suffix.startsWith("/")
         || suffix.equals("..")
@@ -261,7 +262,7 @@ public class FileExplorerController {
         || suffix.contains("/../")) {
       throw new IllegalArgumentException("Invalid library path.");
     }
-    return suffix.isBlank() ? "library" : "library/" + suffix;
+    return suffix.isBlank() ? LIBRARY : LIBRARY + "/" + suffix;
   }
 
   @SuppressWarnings("unchecked")
